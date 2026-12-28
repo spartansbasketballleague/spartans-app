@@ -38,7 +38,8 @@ export default function PlayerScreen() {
     const rs = finals.filter((e) => e.game.season === s.key && !e.game.isPlayoff);
     const t = (k: 'pts' | 'fg3') => rs.reduce((a, e) => a + e.line[k], 0);
     const hi = Math.max(0, ...finals.filter((e) => e.game.season === s.key).map((e) => e.line.pts));
-    return { s, gp: rs.length, ppg: perGame(t('pts'), rs.length), fg3: t('fg3'), high: hi, team: rs[0]?.team ?? '' };
+    // A player can be on two teams in one season (e.g. a regular team and Free Agents): list both.
+    return { s, gp: rs.length, ppg: perGame(t('pts'), rs.length), fg3: t('fg3'), high: hi, team: Array.from(new Set(rs.map((e) => e.team))).join(' · ') };
   });
 
   if (!latest) {
