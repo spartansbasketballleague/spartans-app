@@ -30,7 +30,19 @@ export default function PlayerScreen() {
   const tot = (k: 'pts' | 'fg3' | 'ft') => regular.reduce((t, e) => t + e.line[k], 0);
   const gp = regular.length;
   const high = Math.max(0, ...inScope.map((e) => e.line.pts));
-  const latest = log[0];
+  // Header team: the team they played for most in their latest season, not
+  // just their last game, so a sub game for Free Agents doesn't replace their
+  // real team. Free Agent teams only win if that's all they played for.
+  const latest = useMemo(() => {
+    if (!log.length) return log[0];
+    const season = log[0].game.season;
+    const inSeason = log.filter((e) => e.game.season === season);
+    const isFA = (t: string) => /^(free agents?|fa\d*)\b/i.test(t.trim());
+    const counts = new Map<string, number>();
+    for (const e of inSeason) counts.set(e.team, (counts.get(e.team) ?? 0) + 1);
+    const main = Array.from(counts.entries()).sort((a, b) => Number(isFA(a[0])) - Number(isFA(b[0])) || b[1] - a[1])[0]?.[0];
+    return inSeason.find((e) => e.team === main) ?? log[0];
+  }, [log]);
 
   const chart = [...inScope].reverse().slice(-15);
 
