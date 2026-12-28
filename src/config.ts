@@ -42,4 +42,5 @@ export const EXCLUDED_DIVISIONS = ['Demo', 'Custom'];
 export const NAME_OVERRIDES: Record<number, string> = { 33: 'Steven Giustino' };
 
 // Reminder lead times for games of teams a user follows (minutes before tip).
-export const REMINDER_LEADS = [60, 10, 0];
+// Tip-off (0) is covered by the server "LIVE" push when the scorer starts the game.
+export const REMINDER_LEADS = [60, 10];
