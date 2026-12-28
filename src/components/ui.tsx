@@ -34,7 +34,7 @@ export function TopBar({ back, right }: { back?: boolean; right?: React.ReactNod
 
 export function AccountButton() {
   return (
-    <Pressable hitSlop={12} onPress={() => router.push('/account')} accessibilityLabel="Your account">
+    <Pressable hitSlop={12} onPress={() => router.navigate('/me')} accessibilityLabel="Your account">
       <Icon name="more" color={color.paper} />
     </Pressable>
   );

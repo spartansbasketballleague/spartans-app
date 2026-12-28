@@ -1,13 +1,14 @@
 import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type IconName = 'scores' | 'standings' | 'stats' | 'watch' | 'more' | 'star' | 'starFilled' | 'back' | 'arrow' | 'bell';
+export type IconName = 'home' | 'scores' | 'standings' | 'stats' | 'watch' | 'more' | 'star' | 'starFilled' | 'back' | 'arrow' | 'bell';
 
 // Simple line icons drawn for this app (24px grid, square ends).
 export function Icon({ name, size = 22, color = '#111' }: { name: IconName; size?: number; color?: string }) {
   const s = { stroke: color, strokeWidth: 2, fill: 'none' as const, strokeLinecap: 'square' as const, strokeLinejoin: 'miter' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name === 'home' && <Path d="M3 11l9-7 9 7M5 9.5V21h5v-6h4v6h5V9.5" {...s} />}
       {name === 'scores' && (
         <>
           <Rect x={3} y={5} width={18} height={16} {...s} />

@@ -29,9 +29,14 @@ function played(line: PlayerLine) {
   return !line.hidden && line.pid != null;
 }
 
+const isFreeAgents = (t: string) => /^(free agents?|fa\d*)\b/i.test(t.trim());
+
 // Season (or any slice of games) totals keyed by player id.
 export function playerTotals(games: Game[], opts: { includePlayoffs?: boolean } = {}): PlayerTotals[] {
   const map = new Map<number, PlayerTotals>();
+  // Games per team per player, so someone who subbed for Free Agents is still
+  // listed under the team they actually played for most.
+  const teamGames = new Map<number, Map<string, { n: number; division: string }>>();
   for (const g of games) {
     if (g.status !== 'final') continue;
     if (g.isPlayoff && !opts.includePlayoffs) continue;
@@ -57,11 +62,24 @@ export function playerTotals(games: Game[], opts: { includePlayoffs?: boolean } 
         // Most recent game wins for name/number/team
         t.name = p.name;
         if (p.number) t.number = p.number;
-        t.team = team;
-        t.division = g.division;
+        const tg = teamGames.get(p.pid!) ?? new Map<string, { n: number; division: string }>();
+        const cur = tg.get(team) ?? { n: 0, division: g.division };
+        cur.n++;
+        cur.division = g.division;
+        tg.set(team, cur);
+        teamGames.set(p.pid!, tg);
         map.set(p.pid!, t);
       }
     }
+  }
+  for (const t of map.values()) {
+    const tg = teamGames.get(t.pid);
+    if (!tg) continue;
+    const [team, info] = Array.from(tg.entries()).sort(
+      (a, b) => Number(isFreeAgents(a[0])) - Number(isFreeAgents(b[0])) || b[1].n - a[1].n,
+    )[0];
+    t.team = team;
+    t.division = info.division;
   }
   return Array.from(map.values());
 }

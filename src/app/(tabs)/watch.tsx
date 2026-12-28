@@ -2,7 +2,7 @@ import React from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { GameRow } from '@/components/GameRow';
-import { Button, PageTitle, SectionHead, TopBar, AccountButton } from '@/components/ui';
+import { Button, PageTitle, SectionHead, TopBar } from '@/components/ui';
 import { useGames } from '@/data/games';
 import { todayISO } from '@/lib/format';
 import { TWITCH_CHANNEL, TWITCH_PARENT } from '@/config';
@@ -42,7 +42,7 @@ export default function WatchScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.paper }}>
-      <TopBar right={<AccountButton />} />
+      <TopBar />
       <ScrollView>
         <PageTitle kicker="Live on Twitch">Watch</PageTitle>
         <Player />

@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { GameRow } from '@/components/GameRow';
 import { Icon } from '@/components/Icon';
-import { Button, OfflineBanner, PageTitle, SectionHead, TopBar, AccountButton } from '@/components/ui';
+import { Button, OfflineBanner, PageTitle, SectionHead, TopBar } from '@/components/ui';
 import { useAccount } from '@/data/account';
 import { useGames } from '@/data/games';
 import { monthDay, one } from '@/lib/format';
@@ -78,7 +78,7 @@ export default function FavoritesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.paper }}>
-      <TopBar right={<AccountButton />} />
+      <TopBar />
       <OfflineBanner updatedAt={updatedAt} />
       <ScrollView keyboardShouldPersistTaps="handled">
         <PageTitle kicker="Players & teams you follow">Favorites</PageTitle>
@@ -103,7 +103,7 @@ export default function FavoritesScreen() {
         {needle.length >= 2 && matches.length === 0 ? <Text style={s.hint}>No players match "{q.trim()}".</Text> : null}
 
         {acct.profile?.role === 'player' && acct.myPid == null && (
-          <Pressable onPress={() => router.push('/account')} style={s.setup}>
+          <Pressable onPress={() => router.navigate('/me')} style={s.setup}>
             <Text style={s.setupTitle}>Finish your player setup</Text>
             <Text style={s.setupBody}>Got your code from Spartans? Tap here to enter it and link your stats.</Text>
           </Pressable>

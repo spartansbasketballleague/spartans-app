@@ -23,7 +23,7 @@ export default function SignIn() {
         setStep('code');
       } else {
         await verifyCode(email.trim().toLowerCase(), code.trim());
-        router.replace('/account');
+        router.replace('/me');
       }
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Something went wrong. Try again.');

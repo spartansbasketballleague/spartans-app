@@ -2,14 +2,14 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
-import { Cell, Empty, HeadCell, Loading, OfflineBanner, PageTitle, Picker, TopBar, AccountButton } from '@/components/ui';
+import { Cell, Empty, HeadCell, Loading, OfflineBanner, PageTitle, Picker } from '@/components/ui';
 import { useAccount } from '@/data/account';
 import { useSeason } from '@/data/games';
 import { divisionsIn } from '@/lib/games';
 import { buildStandings } from '@/lib/standings';
 import { color, font, space } from '@/theme';
 
-export default function StandingsScreen() {
+export function StandingsView() {
   const { season, seasons, setSeason, seasonGames, all } = useSeason();
   const { isFollowing } = useAccount();
   const divisions = useMemo(() => divisionsIn(seasonGames), [seasonGames]);
@@ -21,7 +21,6 @@ export default function StandingsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.paper }}>
-      <TopBar right={<AccountButton />} />
       <Picker dark options={seasons.map((s) => ({ key: s.key, label: s.label }))} value={season?.key ?? null} onChange={setSeason} />
       <OfflineBanner updatedAt={all.updatedAt} />
       <ScrollView refreshControl={<RefreshControl refreshing={all.isRefreshing} onRefresh={all.refresh} tintColor={color.orange} />}>
