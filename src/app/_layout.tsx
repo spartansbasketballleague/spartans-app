@@ -12,7 +12,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AccountProvider, useAccount } from '@/data/account';
 import { DataProvider, useGames } from '@/data/games';
 import { gameLog } from '@/lib/players';
-import { syncReminders } from '@/lib/reminders';
+import { registerPush } from '@/lib/push';
+import { ensurePermission, syncReminders } from '@/lib/reminders';
 import { color } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -20,7 +21,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // Keeps phone reminders in step with the schedule and the teams followed.
 function ReminderSync() {
   const { games } = useGames();
-  const { favTeams, favPlayers } = useAccount();
+  const { favTeams, favPlayers, session, myPid } = useAccount();
   // Remind for followed teams plus the current team of every favorite player.
   const teams = useMemo(() => {
     const out = [...favTeams];
@@ -34,12 +35,26 @@ function ReminderSync() {
     syncReminders(games, teams).catch(() => {});
   }, [games, teams]);
 
-  // Tapping a reminder opens that game.
+  // Live / final / "your stats are in" alerts come from the server.
+  const teamsKey = teams.join('|');
+  useEffect(() => {
+    (async () => {
+      // Ask once, the first time there's something to alert about: a followed
+      // team or player (reminders, live, finals) or a linked player profile
+      // ("your stats are in"). Before this, the app never asked at all.
+      if (myPid != null || teamsKey) await ensurePermission();
+      await registerPush(teamsKey ? teamsKey.split('|') : []);
+    })().catch(() => {});
+  }, [teamsKey, session?.user.id, myPid]);
+
+  // Tapping a notification opens the game (or the player's stats).
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
-      const id = r.notification.request.content.data?.gameId;
-      if (typeof id === 'string') router.push(`/game/${id}`);
+      const data = r.notification.request.content.data ?? {};
+      // "Your stats are in" opens the player's page; everything else opens the game.
+      if (typeof data.pid === 'number') router.push(`/player/${data.pid}`);
+      else if (typeof data.gameId === 'string') router.push(`/game/${data.gameId}`);
     });
     return () => sub.remove();
   }, []);

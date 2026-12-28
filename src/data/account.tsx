@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { sameTeam } from '@/lib/games';
+import { unlinkPush } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 // Accounts are for fans, family and players alike. An account holds private
@@ -181,6 +182,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
         return r.pid;
       },
       signOut: async () => {
+        await unlinkPush().catch(() => {});
         await supabase.auth.signOut();
         setProfile(null);
       },
