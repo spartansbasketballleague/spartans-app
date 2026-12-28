@@ -21,6 +21,10 @@ export type RawGameRow = {
     homePlayers?: RawRosterEntry[];
     awayPlayers?: RawRosterEntry[];
     hiddenPlayers?: Record<string, unknown>;
+    // Set by redactYouth(): youth games keep only team totals.
+    youth?: boolean;
+    homeScore?: number;
+    awayScore?: number;
   };
 };
 
@@ -70,6 +74,7 @@ export type Game = {
   homePlayers: PlayerLine[];
   awayPlayers: PlayerLine[];
   updatedAt: string | null;
+  youth: boolean; // youth division: player names and stats are never shown
 };
 
 export type Season = { key: string; label: string; order: number };
@@ -102,6 +107,43 @@ export function seasonFromKey(key: string): Season {
   const t = TERM[m[1]];
   const year = 2000 + Number(m[2]);
   return { key, label: `${t.label} ${year}`, order: year * 10 + t.rank };
+}
+
+// ---- Youth privacy -------------------------------------------------------------
+// Youth players are children, so their names stay private (the league keeps youth
+// rosters in the staff-only private_rosters table). Only men's and women's divisions
+// show player names, stats, search results and profiles. Anything else, including a
+// division name the app has never seen, is treated as youth.
+
+export function isAdultDivision(division: string | undefined) {
+  return /^\s*(men|women)/i.test(division ?? '');
+}
+
+const sumPts = (roster: RawRosterEntry[] | undefined, stats: Record<string, RawStatLine>) =>
+  (roster ?? []).reduce((t, p, i) => {
+    const key = p.id ?? (p.pid != null ? `pid_${p.pid}` : `idx_${i}`);
+    return t + n(stats[key]?.pts);
+  }, 0);
+
+/**
+ * Drops player names and stat lines from youth games, keeping only the team
+ * scores. Run on every row before it is cached on the phone or shown.
+ */
+export function redactYouth(row: RawGameRow): RawGameRow {
+  const st = row.state ?? {};
+  if (st.youth || isAdultDivision(st.meta?.division)) return row;
+  const stats = st.players ?? {};
+  return {
+    ...row,
+    state: {
+      status: st.status,
+      half: st.half,
+      meta: st.meta,
+      youth: true,
+      homeScore: sumPts(st.homePlayers, stats),
+      awayScore: sumPts(st.awayPlayers, stats),
+    },
+  };
 }
 
 // ---- Parsing -----------------------------------------------------------------
@@ -152,10 +194,12 @@ export function parseGame(row: RawGameRow): Game | null {
   if (!meta.home || !meta.away) return null;
   if (EXCLUDED_DIVISIONS.includes(meta.division ?? '')) return null;
 
-  const stats = st.players ?? {};
-  const hidden = st.hiddenPlayers ?? {};
-  const homePlayers = toLines(st.homePlayers, stats, hidden);
-  const awayPlayers = toLines(st.awayPlayers, stats, hidden);
+  // Belt and braces: redact here too, in case a row reached parsing unredacted.
+  const safe = redactYouth(row).state;
+  const stats = safe.players ?? {};
+  const hidden = safe.hiddenPlayers ?? {};
+  const homePlayers = toLines(safe.homePlayers, stats, hidden);
+  const awayPlayers = toLines(safe.awayPlayers, stats, hidden);
   // Scores aren't stored directly; they're the sum of player points.
   const sum = (a: PlayerLine[]) => a.reduce((t, p) => t + p.pts, 0);
 
@@ -177,11 +221,12 @@ export function parseGame(row: RawGameRow): Game | null {
     label: meta.gameName ?? '',
     isPlayoff: meta.isPlayoff === true || meta.isPlayoff === 'true',
     half: n(st.half) || 1,
-    homeScore: sum(homePlayers),
-    awayScore: sum(awayPlayers),
+    homeScore: safe.youth ? n(safe.homeScore) : sum(homePlayers),
+    awayScore: safe.youth ? n(safe.awayScore) : sum(awayPlayers),
     homePlayers,
     awayPlayers,
     updatedAt: row.updated_at,
+    youth: !!safe.youth,
   };
 }
 

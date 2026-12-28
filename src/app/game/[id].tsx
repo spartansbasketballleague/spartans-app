@@ -108,6 +108,8 @@ export default function GameScreen() {
             <Empty title="Box score after tip-off" body="Stats show up here as soon as the scorer starts the game." />
           ) : game.status === 'cancelled' ? (
             <Empty title="This game was cancelled" />
+          ) : game.youth ? (
+            <Empty title="Youth stats are private" body="To protect our young players, the app shows team scores only for youth games." />
           ) : (
             <>
               <BoxScore team={game.away} lines={game.awayPlayers} total={game.awayScore} />

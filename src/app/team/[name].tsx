@@ -77,7 +77,9 @@ export default function TeamScreen() {
         )}
 
         <SectionHead>Players</SectionHead>
-        {roster.length === 0 ? (
+        {inSeason.some((g) => g.youth) ? (
+          <Text style={s.none}>Youth player names and stats are private.</Text>
+        ) : roster.length === 0 ? (
           <Text style={s.none}>Player stats show up after the first game.</Text>
         ) : (
           <>

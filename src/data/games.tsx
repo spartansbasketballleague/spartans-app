@@ -5,7 +5,7 @@ import { QueryClient, onlineManager, useQuery, useQueryClient } from '@tanstack/
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
-import { Game, RawGameRow, Season, parseGame, seasonsIn } from '@/lib/games';
+import { Game, RawGameRow, Season, parseGame, redactYouth, seasonsIn } from '@/lib/games';
 import { supabase } from '@/lib/supabase';
 
 // Only the parts of game state the app reads (skips timeouts, possession, logs).
@@ -46,7 +46,7 @@ const PREVIEW = process.env.EXPO_PUBLIC_PREVIEW_DATA === '1';
 async function fetchAllGames(): Promise<RawGameRow[]> {
   if (PREVIEW) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require('./preview-snapshot.json') as RawGameRow[];
+    return (require('./preview-snapshot.json') as RawGameRow[]).map(redactYouth);
   }
   const out: RawGameRow[] = [];
   const page = 500;
@@ -57,7 +57,7 @@ async function fetchAllGames(): Promise<RawGameRow[]> {
       .range(from, from + page - 1)
       .order('id');
     if (error) throw error;
-    out.push(...(data as unknown as SlimRow[]).map(slimToRaw));
+    out.push(...(data as unknown as SlimRow[]).map(slimToRaw).map(redactYouth));
     if (!data || data.length < page) break;
   }
   return out;
@@ -101,8 +101,9 @@ function RealtimeBridge() {
     const channel = supabase
       .channel('game_state_changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'game_state' }, (payload) => {
-        const row = (payload.new ?? {}) as RawGameRow;
-        if (!row.id) return;
+        const incoming = (payload.new ?? {}) as RawGameRow;
+        const row = incoming.id ? redactYouth(incoming) : incoming;
+        if (payload.eventType !== 'DELETE' && !row.id) return;
         qc.setQueryData<RawGameRow[]>(GAMES_KEY, (prev) => {
           if (!prev) return prev;
           const i = prev.findIndex((r) => r.id === row.id);
@@ -133,7 +134,7 @@ const SeasonContext = createContext<SeasonCtx>({ season: null, setSeason: () => 
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const [season, setSeason] = useState<string | null>(null);
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: Infinity, buster: 'v1' }}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: Infinity, buster: 'v2-youth-private' }}>
       <RealtimeBridge />
       <SeasonContext.Provider value={{ season, setSeason }}>{children}</SeasonContext.Provider>
     </PersistQueryClientProvider>
