@@ -72,6 +72,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
             <Stack.Screen name="account" />
+            <Stack.Screen name="wrapped" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: color.ink } }} />
           </Stack>
         </AccountProvider>
       </DataProvider>

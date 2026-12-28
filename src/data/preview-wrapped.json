@@ -1,0 +1,32 @@
+[
+ {
+  "id": "1",
+  "week_start": "2026-09-21",
+  "media_type": "IMAGE",
+  "media_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221080%22%20height%3D%221350%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23C94F14%22/%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2290%22%20font-family%3D%22Arial%22%20text-anchor%3D%22middle%22%3ESample%204%3A5%3C/text%3E%3C/svg%3E",
+  "thumbnail_url": null,
+  "caption": "🏀 Opening week is here!\n\nSee the full schedule in the app.\n\n#basketball #longisland",
+  "permalink": "https://www.instagram.com/spartans_bball/",
+  "posted_at": "2026-09-21T14:00:00+00:00"
+ },
+ {
+  "id": "2",
+  "week_start": "2026-09-21",
+  "media_type": "VIDEO",
+  "media_url": null,
+  "thumbnail_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221080%22%20height%3D%221920%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%231F4E79%22/%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2290%22%20font-family%3D%22Arial%22%20text-anchor%3D%22middle%22%3ESample%20reel%3C/text%3E%3C/svg%3E",
+  "caption": "Highlights from a busy opening night 🔥\n\n#spartansbball",
+  "permalink": "https://www.instagram.com/spartans_bball/",
+  "posted_at": "2026-09-22T23:00:00+00:00"
+ },
+ {
+  "id": "3",
+  "week_start": "2026-09-21",
+  "media_type": "CAROUSEL_ALBUM",
+  "media_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221080%22%20height%3D%221080%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%234A4A4A%22/%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2290%22%20font-family%3D%22Arial%22%20text-anchor%3D%22middle%22%3ESample%201%3A1%3C/text%3E%3C/svg%3E",
+  "thumbnail_url": null,
+  "caption": "Final scores are in. Which team surprised you the most this week, and who do you have winning the division when the regular season wraps up later this fall?\n\n#basketball",
+  "permalink": "https://www.instagram.com/spartans_bball/",
+  "posted_at": "2026-09-25T16:00:00+00:00"
+ }
+]
