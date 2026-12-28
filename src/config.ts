@@ -28,7 +28,7 @@ export const LEAGUE = {
 // app (in-app browser), so families can sign up and pay without leaving it.
 // Set to null between seasons. The card hides itself after closesOn (New York date).
 export const REGISTRATION: { title: string; sub: string; url: string; closesOn?: string } | null = {
-  title: 'Winter 2027 registration',
+  title: 'Winter 2027 adult leagues',
   sub: 'Closes Dec 31 · Season starts Jan 4',
   url: 'https://register.teamsnap.com/form/byatdQoczzapeEkbgI8aQ',
   closesOn: '2026-12-31',
