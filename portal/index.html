@@ -93,18 +93,13 @@
   <section id="view-signin" class="signin" hidden>
     <div class="kicker">League office</div>
     <h1>Portal sign in</h1>
-    <p class="muted">Enter the league office email and we'll send a 6-digit code.</p>
-    <div id="step-email">
+    <form id="signin-form">
       <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="email" placeholder="info@spartansbasketballleague.com">
-      <button class="btn" id="send">Send code</button>
-    </div>
-    <div id="step-code" hidden>
-      <label for="otp">6-digit code</label>
-      <input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-      <button class="btn" id="verify">Sign in</button>
-      <button class="btn line" id="back" style="margin-top:10px">Use a different email</button>
-    </div>
+      <input id="email" type="email" autocomplete="username" placeholder="info@spartansbasketballleague.com" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="signin-btn">Sign in</button>
+    </form>
     <div class="err" id="signin-err"></div>
   </section>
 
@@ -163,6 +158,14 @@
   <div class="row"><button class="btn line" value="cancel" formnovalidate>Cancel</button><button class="btn" value="ok">Save</button></div>
 </form></dialog>
 
+<dialog id="dlg-pass"><form method="dialog">
+  <h2>Change password</h2>
+  <p class="muted">At least 10 characters.</p>
+  <label for="p-new">New password</label><input id="p-new" type="password" autocomplete="new-password" minlength="10">
+  <label for="p-again">Type it again</label><input id="p-again" type="password" autocomplete="new-password" minlength="10">
+  <div class="row"><button class="btn line" value="cancel" formnovalidate>Cancel</button><button class="btn" value="ok">Save password</button></div>
+</form></dialog>
+
 <dialog id="dlg-link"><form method="dialog">
   <h2 id="l-title">Link player</h2>
   <p class="muted" id="l-help"></p>
@@ -197,27 +200,36 @@ async function rpc(name, args) {
 }
 
 // ---- Sign in ---------------------------------------------------------------
-$('send').onclick = async () => {
+$('signin-form').onsubmit = async (e) => {
+  e.preventDefault();
   $('signin-err').textContent = '';
-  const email = $('email').value.trim().toLowerCase();
-  if (!/.+@.+\..+/.test(email)) return ($('signin-err').textContent = 'Enter a valid email.');
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  if (error) return ($('signin-err').textContent = error.message);
-  $('step-email').hidden = true; $('step-code').hidden = false; $('otp').focus();
+  $('signin-btn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim().toLowerCase(), password: $('password').value });
+  $('signin-btn').disabled = false;
+  if (error) $('signin-err').textContent = 'That email and password didn\'t match.';
+  $('password').value = '';
 };
-$('verify').onclick = async () => {
-  $('signin-err').textContent = '';
-  const { error } = await sb.auth.verifyOtp({ email: $('email').value.trim().toLowerCase(), token: $('otp').value.trim(), type: 'email' });
-  if (error) return ($('signin-err').textContent = error.message);
-};
-$('back').onclick = () => { $('step-email').hidden = false; $('step-code').hidden = true; };
+function openPassword() {
+  $('p-new').value = ''; $('p-again').value = '';
+  const d = $('dlg-pass');
+  d.onclose = async () => {
+    if (d.returnValue !== 'ok') return;
+    const a = $('p-new').value, b = $('p-again').value;
+    if (a.length < 10) return toast('Use at least 10 characters.');
+    if (a !== b) return toast('The two passwords didn\'t match.');
+    const { error } = await sb.auth.updateUser({ password: a });
+    toast(error ? 'Could not change password: ' + error.message : 'Password changed.');
+  };
+  d.showModal();
+}
 document.querySelectorAll('[data-signout]').forEach((b) => (b.onclick = () => sb.auth.signOut()));
 
 async function onSession(session) {
   if (!session) { $('who').hidden = true; return show('signin'); }
   $('who').hidden = false;
-  $('who').innerHTML = `${esc(session.user.email)} <button class="btn small line" style="color:#fff;border-color:#fff" data-signout>Sign out</button>`;
+  $('who').innerHTML = `${esc(session.user.email)} <button class="btn small line" style="color:#fff;border-color:#fff" id="chg-pass">Change password</button><button class="btn small line" style="color:#fff;border-color:#fff" data-signout>Sign out</button>`;
   $('who').querySelector('[data-signout]').onclick = () => sb.auth.signOut();
+  $('chg-pass').onclick = openPassword;
   let ok = false;
   try { ok = await rpc('is_admin'); } catch { ok = false; }
   if (!ok) return show('denied');

@@ -25,7 +25,7 @@ Also: game pages (box score), team pages (record, roster stats, schedule, follow
 
 ## League office portal
 
-`portal/index.html` is one self-contained page. Host it on Netlify (drag the `portal` folder into app.netlify.com/drop) or open it straight from your computer. Only emails listed in the `admins` table can get in (right now: info@spartansbasketballleague.com); everyone else sees "No access". Every portal action goes through admin-only database functions (`admin_*`), so the page itself holds no secrets.
+`portal/index.html` is one self-contained page. Host it on Netlify (drag the `portal` folder into app.netlify.com/drop) or open it straight from your computer. Sign-in is email + password (the app itself uses 6-digit email codes). Only emails listed in the `admins` table can get in (right now: info@spartansbasketballleague.com); everyone else sees "No access". To create the portal login: Supabase dashboard > Authentication > Users > Add user > Create new user, enter the email and a password you choose, and tick Auto Confirm. Change it any time from the portal's Change password button. Every portal action goes through admin-only database functions (`admin_*`), so the page itself holds no secrets.
 
 - **Accounts**: search, edit name/cell/type, link or unlink a player, delete an account.
 - **Player codes**: search, copy, issue a new code, link to an account by hand, export CSV, add codes for new players.
