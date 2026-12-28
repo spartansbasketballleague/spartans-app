@@ -64,6 +64,7 @@ async function fetchAllGames(): Promise<RawGameRow[]> {
 }
 
 export const GAMES_KEY = ['games'] as const;
+export const WRAPPED_KEY = ['wrapped'] as const;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -116,7 +117,9 @@ function RealtimeBridge() {
       })
       .subscribe();
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') qc.invalidateQueries({ queryKey: GAMES_KEY });
+      if (s !== 'active') return;
+      qc.invalidateQueries({ queryKey: GAMES_KEY });
+      qc.invalidateQueries({ queryKey: WRAPPED_KEY });
     });
     return () => {
       supabase.removeChannel(channel);

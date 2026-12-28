@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { useGames } from '@/data/games';
+import { WRAPPED_KEY, useGames } from '@/data/games';
 import { supabase } from '@/lib/supabase';
 import { WrappedPost, buildSlides, lastFinishedWeek, oldestWeek } from '@/lib/wrapped';
 
@@ -31,7 +31,7 @@ async function fetchPosts(): Promise<WrappedPost[]> {
 /** Null until there is a Wrapped to show, so the card simply stays hidden. */
 export function useWrapped() {
   const { games } = useGames();
-  const q = useQuery({ queryKey: ['wrapped'], queryFn: fetchPosts, staleTime: 30 * 60_000, retry: 1 });
+  const q = useQuery({ queryKey: WRAPPED_KEY, queryFn: fetchPosts, staleTime: 30 * 60_000, retry: 1 });
   const posts = q.data;
   const wrapped = useMemo(() => {
     if (!posts?.length) return null;

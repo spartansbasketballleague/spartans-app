@@ -8,7 +8,7 @@ import { buildStandings } from './standings';
 // app already has, so youth games only ever contribute team names and scores.
 
 export type WrappedPost = {
-  id: string;
+  id: number | string;
   week_start: string; // Monday, YYYY-MM-DD
   media_type: string; // IMAGE, VIDEO or CAROUSEL_ALBUM
   media_url: string | null;
