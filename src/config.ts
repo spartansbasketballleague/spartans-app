@@ -24,6 +24,16 @@ export const LEAGUE = {
   email: 'info@spartansbasketballleague.com',
 };
 
+// Registration shown at the top of Scores and in Account. Links open inside the
+// app (in-app browser), so families can sign up and pay without leaving it.
+// Set to null between seasons. The card hides itself after closesOn (New York date).
+export const REGISTRATION: { title: string; sub: string; url: string; closesOn?: string } | null = {
+  title: 'Winter 2027 registration',
+  sub: 'Closes Dec 31 · Season starts Jan 4',
+  url: 'https://register.teamsnap.com/form/byatdQoczzapeEkbgI8aQ',
+  closesOn: '2026-12-31',
+};
+
 // Game ids to leave out of everything (demo/test games, one-offs).
 export const EXCLUDED_ID_PREFIXES = ['test_', 'custom_'];
 export const EXCLUDED_DIVISIONS = ['Demo', 'Custom'];

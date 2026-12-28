@@ -5,7 +5,9 @@ import { ClaimCard } from '@/components/ClaimCard';
 import { Icon } from '@/components/Icon';
 import { Button, Loading, PageTitle, SectionHead, TopBar } from '@/components/ui';
 import { useAccount } from '@/data/account';
-import { LEAGUE, SOCIALS } from '@/config';
+import { registrationOpen } from '@/components/RegisterCard';
+import { LEAGUE, REGISTRATION, SOCIALS } from '@/config';
+import { openInApp } from '@/lib/links';
 import { color, font, space } from '@/theme';
 
 function LinkRow({ title, sub, onPress }: { title: string; sub?: string; onPress: () => void }) {
@@ -146,7 +148,10 @@ export default function AccountScreen() {
         ))}
 
         <SectionHead>League office</SectionHead>
-        <LinkRow title="spartansbball.com" sub="Sign-ups, rules, FAQs" onPress={() => Linking.openURL(LEAGUE.site)} />
+        {REGISTRATION && registrationOpen() ? (
+          <LinkRow title="Register" sub={REGISTRATION.title} onPress={() => openInApp(REGISTRATION!.url)} />
+        ) : null}
+        <LinkRow title="spartansbball.com" sub="Sign-ups, rules, FAQs" onPress={() => openInApp(LEAGUE.site)} />
         <LinkRow title={LEAGUE.phone} sub="Call" onPress={() => Linking.openURL(`tel:${LEAGUE.phone.replace(/\D/g, '')}`)} />
         <LinkRow title={LEAGUE.email} sub="Email" onPress={() => Linking.openURL(`mailto:${LEAGUE.email}`)} />
 

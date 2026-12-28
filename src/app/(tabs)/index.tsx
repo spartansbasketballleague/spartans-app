@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GameRow } from '@/components/GameRow';
+import { RegisterCard } from '@/components/RegisterCard';
 import { WrappedCard } from '@/components/WrappedCard';
 import { Empty, Loading, OfflineBanner, Picker, SectionHead, TopBar, AccountButton } from '@/components/ui';
 import { useAccount } from '@/data/account';
@@ -68,6 +69,7 @@ export default function ScoresScreen() {
         style={{ flex: 1 }}
         refreshControl={<RefreshControl refreshing={all.isRefreshing} onRefresh={all.refresh} tintColor={color.orange} />}
       >
+        <RegisterCard />
         <WrappedCard />
         <View style={s.filterRow}>
           <Text style={s.dateTitle}>{selected ? longDate(selected) : ''}</Text>
