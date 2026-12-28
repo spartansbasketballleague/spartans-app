@@ -10,7 +10,7 @@ import { LiveDot, OfflineBanner, SectionHead, TopBar } from '@/components/ui';
 import { SOCIALS } from '@/config';
 import { useAccount } from '@/data/account';
 import { useSeason } from '@/data/games';
-import { longDate, todayISO } from '@/lib/format';
+import { longDate, one, todayISO } from '@/lib/format';
 import { Game, teamInGame } from '@/lib/games';
 import { openInApp } from '@/lib/links';
 import { perGame, playerTotals } from '@/lib/players';
@@ -159,7 +159,7 @@ export default function HomeScreen() {
                   <Text style={s.leaderName} numberOfLines={1}>{p.name}</Text>
                   <Text style={s.leaderTeam} numberOfLines={1}>{p.team}  ·  {p.division}</Text>
                 </View>
-                <Text style={s.ppg}>{perGame(p.pts, p.gp)}</Text>
+                <Text style={s.ppg}>{one(perGame(p.pts, p.gp))}</Text>
                 <Text style={s.ppgLabel}>PPG</Text>
               </Pressable>
             ))}
