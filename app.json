@@ -49,6 +49,13 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5d90c480-790d-4f5f-acf5-55a5e5617de9"
+      }
+    },
+    "owner": "spartans_bball"
   }
 }
